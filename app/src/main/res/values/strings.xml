@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">BusinessCard</string>
+
+    <string name="full_name">Kennedy Silva</string>
+    <string name="title">Junior Fullstack Developer</string>
+    <string name="bio">Backend in C#, frontend in React, now building for Android.</string>
+    <string name="logo_initials">KS</string>
 </resources>
