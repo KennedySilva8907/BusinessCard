@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <string name="app_name">BusinessCard</string>
 
     <string name="full_name">Kennedy Silva</string>
@@ -18,5 +18,6 @@
     <string name="no_app_available">No app available for this action</string>
 
     <string name="save_contact">Save contact</string>
+    <string name="share_contact">Share</string>
     <string name="qr_code_description">QR code with the contact details</string>
 </resources>

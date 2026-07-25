@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,8 +34,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -142,19 +145,56 @@ fun BusinessCardApp() {
             emailDescription = stringResource(R.string.action_send_email, email)
         )
         Spacer(modifier = Modifier.height(28.dp))
-        Button(
-            onClick = { showQrCode = true },
+        Row(
             modifier = Modifier
-                .padding(horizontal = 24.dp)
                 .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(text = stringResource(R.string.save_contact))
+            Button(
+                onClick = { showQrCode = true },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(text = stringResource(R.string.save_contact))
+            }
+            SecondaryButton(
+                text = stringResource(R.string.share_contact),
+                onClick = {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, vCard)
+                    }
+                    startIntentOrShowError(
+                        context = context,
+                        intent = Intent.createChooser(shareIntent, null),
+                        errorMessage = noAppAvailable
+                    )
+                }
+            )
         }
         Spacer(modifier = Modifier.height(32.dp))
     }
 
     if (showQrCode) {
         QrCodeDialog(vCard = vCard, onDismiss = { showQrCode = false })
+    }
+}
+
+@Composable
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+    ) {
+        Text(text = text)
     }
 }
 
