@@ -5,4 +5,15 @@
     <string name="title">Junior Fullstack Developer</string>
     <string name="bio">Backend in C#, frontend in React, now building for Android.</string>
     <string name="logo_initials">KS</string>
+
+    <string name="email">kennedysilva2k22@gmail.com</string>
+    <string name="linkedin_url">linkedin.com/in/kennedy-silva-dev</string>
+    <string name="github_url">github.com/KennedySilva8907</string>
+    <string name="portfolio_url">portfolio-kennedy-silva.vercel.app</string>
+
+    <string name="action_send_email">Send an email to %1$s</string>
+    <string name="action_open_linkedin">Open the LinkedIn profile in the browser</string>
+    <string name="action_open_github">Open the GitHub profile in the browser</string>
+    <string name="action_open_portfolio">Open the portfolio in the browser</string>
+    <string name="no_app_available">No app available for this action</string>
 </resources>
