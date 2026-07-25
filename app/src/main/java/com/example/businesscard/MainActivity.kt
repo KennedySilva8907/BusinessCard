@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.businesscard.ui.theme.BusinessCardTheme
+import com.example.businesscard.ui.theme.LogoInitials
 
 private const val BannerHeight = 180
 private const val ProfilePhotoSize = 110
@@ -121,7 +122,7 @@ fun ProfilePhoto(modifier: Modifier = Modifier) {
             )
             Text(
                 text = stringResource(R.string.logo_initials),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = LogoInitials,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold
             )
