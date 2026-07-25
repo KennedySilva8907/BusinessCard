@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="app_name">BusinessCard</string>
 
     <string name="full_name">Kennedy Silva</string>
@@ -15,9 +15,18 @@
     <string name="action_open_linkedin">Open the LinkedIn profile in the browser</string>
     <string name="action_open_github">Open the GitHub profile in the browser</string>
     <string name="action_open_portfolio">Open the portfolio in the browser</string>
+    <string name="action_open_cv">Open the curriculum vitae</string>
+    <string name="action_open_photo">Open the full profile photo</string>
     <string name="no_app_available">No app available for this action</string>
 
     <string name="save_contact">Save contact</string>
     <string name="share_contact">Share</string>
     <string name="qr_code_description">QR code with the contact details</string>
+
+    <string name="view_cv">View CV</string>
+    <string name="my_projects">My projects</string>
+    <string name="cv_page">Curriculum vitae page</string>
+    <string name="close_cv">Close the curriculum vitae</string>
+    <string name="profile_photo">Profile photo</string>
+    <string name="close_photo">Close the profile photo</string>
 </resources>

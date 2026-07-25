@@ -31,11 +31,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -49,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +64,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.businesscard.ui.theme.BusinessCardTheme
 import com.example.businesscard.ui.theme.LogoInitials
 import com.example.businesscard.ui.theme.QrCardBackground
@@ -104,6 +110,8 @@ private fun openUrl(context: Context, url: String, errorMessage: String) {
 @Composable
 fun BusinessCardApp() {
     var showQrCode by remember { mutableStateOf(false) }
+    var showCurriculum by remember { mutableStateOf(false) }
+    var showProfilePhoto by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val noAppAvailable = stringResource(R.string.no_app_available)
@@ -127,7 +135,7 @@ fun BusinessCardApp() {
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
     ) {
-        BannerWithProfilePhoto()
+        BannerWithProfilePhoto(onPhotoClick = { showProfilePhoto = true })
         Spacer(modifier = Modifier.height(16.dp))
         NameRoleAndBio()
         Spacer(modifier = Modifier.height(24.dp))
@@ -172,54 +180,75 @@ fun BusinessCardApp() {
                 }
             )
         }
+        Spacer(modifier = Modifier.height(28.dp))
+        ActionCard(
+            text = stringResource(R.string.view_cv),
+            icon = Icons.Default.Description,
+            actionDescription = stringResource(R.string.action_open_cv),
+            onClick = { showCurriculum = true }
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        ActionCard(
+            text = stringResource(R.string.my_projects),
+            icon = Icons.Default.OpenInNew,
+            actionDescription = stringResource(R.string.action_open_portfolio),
+            onClick = { openUrl(context, portfolioUrl, noAppAvailable) }
+        )
         Spacer(modifier = Modifier.height(32.dp))
     }
 
     if (showQrCode) {
         QrCodeDialog(vCard = vCard, onDismiss = { showQrCode = false })
     }
-}
 
-@Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier,
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
-    ) {
-        Text(text = text)
+    if (showCurriculum) {
+        CurriculumDialog(onDismiss = { showCurriculum = false })
+    }
+
+    if (showProfilePhoto) {
+        ProfilePhotoDialog(onDismiss = { showProfilePhoto = false })
     }
 }
 
 @Composable
-fun QrCodeDialog(vCard: String, onDismiss: () -> Unit) {
-    val qrCode = remember(vCard) { generateQrCode(vCard, 640) }
-
-    Dialog(onDismissRequest = onDismiss) {
+fun ProfilePhotoDialog(onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = QrCardBackground
+            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.padding(24.dp)
         ) {
-            Image(
-                bitmap = qrCode,
-                contentDescription = stringResource(R.string.qr_code_description),
-                modifier = Modifier
-                    .size(280.dp)
-                    .padding(20.dp)
-            )
+            Box {
+                Image(
+                    painter = painterResource(R.drawable.profile_photo),
+                    contentDescription = stringResource(R.string.profile_photo),
+                    contentScale = ContentScale.FillWidth,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.close_photo),
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-fun BannerWithProfilePhoto(modifier: Modifier = Modifier) {
+fun BannerWithProfilePhoto(onPhotoClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxWidth()) {
         Image(
             painter = painterResource(R.drawable.banner),
@@ -231,6 +260,7 @@ fun BannerWithProfilePhoto(modifier: Modifier = Modifier) {
                 .height(BannerHeight.dp)
         )
         ProfilePhoto(
+            onClick = onPhotoClick,
             modifier = Modifier.padding(
                 start = 24.dp,
                 top = (BannerHeight - ProfilePhotoOverlap).dp
@@ -240,18 +270,19 @@ fun BannerWithProfilePhoto(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ProfilePhoto(modifier: Modifier = Modifier) {
+fun ProfilePhoto(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val ringColor = MaterialTheme.colorScheme.background
 
     Box(modifier = modifier.size(ProfilePhotoSize.dp)) {
         Image(
             painter = painterResource(R.drawable.profile_photo),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.action_open_photo),
             contentScale = ContentScale.Crop,
             alignment = Alignment.TopCenter,
             modifier = Modifier
                 .fillMaxSize()
                 .clip(CircleShape)
+                .clickable(onClick = onClick)
                 .border(4.dp, ringColor, CircleShape)
         )
         Box(
@@ -361,6 +392,112 @@ fun SocialButton(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp)
         )
+    }
+}
+
+@Composable
+fun ActionCard(
+    text: String,
+    icon: ImageVector,
+    actionDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 16.sp
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = actionDescription,
+            tint = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@Composable
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface)
+    ) {
+        Text(text = text)
+    }
+}
+
+@Composable
+fun QrCodeDialog(vCard: String, onDismiss: () -> Unit) {
+    val qrCode = remember(vCard) { generateQrCode(vCard, 640) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = QrCardBackground
+        ) {
+            Image(
+                bitmap = qrCode,
+                contentDescription = stringResource(R.string.qr_code_description),
+                modifier = Modifier
+                    .size(280.dp)
+                    .padding(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun CurriculumDialog(onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.cv_page_1),
+                contentDescription = stringResource(R.string.cv_page),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(16.dp)
+            )
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.close_cv),
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
     }
 }
 
