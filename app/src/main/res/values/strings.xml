@@ -16,4 +16,7 @@
     <string name="action_open_github">Open the GitHub profile in the browser</string>
     <string name="action_open_portfolio">Open the portfolio in the browser</string>
     <string name="no_app_available">No app available for this action</string>
+
+    <string name="save_contact">Save contact</string>
+    <string name="qr_code_description">QR code with the contact details</string>
 </resources>

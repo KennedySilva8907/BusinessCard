@@ -27,15 +27,21 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,8 +55,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.businesscard.ui.theme.BusinessCardTheme
 import com.example.businesscard.ui.theme.LogoInitials
+import com.example.businesscard.ui.theme.QrCardBackground
 
 private const val BannerHeight = 180
 private const val ProfilePhotoSize = 110
@@ -92,12 +100,22 @@ private fun openUrl(context: Context, url: String, errorMessage: String) {
 
 @Composable
 fun BusinessCardApp() {
+    var showQrCode by remember { mutableStateOf(false) }
+
     val context = LocalContext.current
     val noAppAvailable = stringResource(R.string.no_app_available)
     val email = stringResource(R.string.email)
     val linkedInUrl = stringResource(R.string.linkedin_url)
     val gitHubUrl = stringResource(R.string.github_url)
     val portfolioUrl = stringResource(R.string.portfolio_url)
+
+    val vCard = buildVCard(
+        fullName = stringResource(R.string.full_name),
+        role = stringResource(R.string.title),
+        email = email,
+        linkedInUrl = linkedInUrl,
+        portfolioUrl = portfolioUrl
+    )
 
     Column(
         modifier = Modifier
@@ -123,7 +141,40 @@ fun BusinessCardApp() {
             onPortfolioClick = { openUrl(context, portfolioUrl, noAppAvailable) },
             emailDescription = stringResource(R.string.action_send_email, email)
         )
+        Spacer(modifier = Modifier.height(28.dp))
+        Button(
+            onClick = { showQrCode = true },
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+        ) {
+            Text(text = stringResource(R.string.save_contact))
+        }
         Spacer(modifier = Modifier.height(32.dp))
+    }
+
+    if (showQrCode) {
+        QrCodeDialog(vCard = vCard, onDismiss = { showQrCode = false })
+    }
+}
+
+@Composable
+fun QrCodeDialog(vCard: String, onDismiss: () -> Unit) {
+    val qrCode = remember(vCard) { generateQrCode(vCard, 640) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = QrCardBackground
+        ) {
+            Image(
+                bitmap = qrCode,
+                contentDescription = stringResource(R.string.qr_code_description),
+                modifier = Modifier
+                    .size(280.dp)
+                    .padding(20.dp)
+            )
+        }
     }
 }
 

@@ -15,3 +15,5 @@ val LightText = Color(0xFF020617)
 val LightSecondaryText = Color(0xFF475569)
 
 val LogoInitials = Color(0xFFF8FAFC)
+
+val QrCardBackground = Color(0xFFFFFFFF)
